@@ -1,0 +1,15 @@
+@import 'tailwindcss';
+
+@font-face {
+	font-family: 'Pixel';
+	src: url(/fonts/pixel-font.ttf) format('truetype');
+	font-weight: 400;
+	font-size: 24px;
+	font-style: normal;
+}
+
+@theme {
+	/* Custom pixel font */
+	--font-pixel: 'Pixel', 'sans-serif';
+	--inner-br: 'inset 0 -2px 0 0 currentColor, inset 2px 0 0 0 currentColor';
+}

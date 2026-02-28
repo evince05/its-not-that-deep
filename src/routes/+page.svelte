@@ -1,0 +1,186 @@
+<script lang="ts">
+	// import { getImagePath } from '$lib';
+	import PixelatedDiv from '$lib/components/PixelatedDiv.svelte';
+	import { fade } from 'svelte/transition';
+	// I put the hover/active styles here to keep the HTML section a bit cleaner
+	const hoverStyles =
+		'hover:border-l-yellow-700 hover:border-b-yellow-700 hover:border-t-yellow-100 hover:border-r-yellow-100 hover:bg-yellow-500 hover:scale-105';
+
+	const activeStyles =
+		'active:bg-yellow-600 disabled:border-t-yellow-300 disabled:border-r-yellow-300 disabled:border-b-yellow-700 disabled:border-l-yellow-700 disabled:bg-yellow-500 disabled:text-yellow-800 disabled:scale-100';
+
+	const hoverStylesInput =
+		'hover:border-t-green-300 hover:border-r-green-300 hover:border-b-green-700 hover:border-l-green-700 hover:bg-green-500';
+	const activeStylesInput =
+		'focus:border-t-green-300 focus:border-r-green-300 focus:border-b-green-700 focus:border-l-green-700 focus:bg-green-500';
+
+	const placeholders = [
+		'"I failed my test today :("',
+		'"My favorite team lost again"',
+		'"I\'ve got so much work to do today"',
+		'"My roommate is bothering me"',
+		'"It\'s cold outside and I\'m upset about it"',
+		'"I\'m gonna be late for class again"',
+		'"I have so many midterms this week"',
+		'"My crush didn\'t like my Instagram story"'
+	];
+
+	const DEFAULT_BTN_TEXT = 'Is it that deep?';
+
+	let isThinking = $state(false);
+	let showPopup = $state(false);
+	let loadingDots: string = $state('');
+
+	let imgSrc: string = $state('');
+	let buttonText: string = $state(DEFAULT_BTN_TEXT);
+
+	function getPlaceholder() {
+		return placeholders[Math.floor(Math.random() * placeholders.length)];
+	}
+
+	async function generateLoadingDots(timer: number) {
+		loadingDots = '';
+
+		let intervalId = setInterval(() => {
+			// Reset
+			if (loadingDots.length == 3) {
+				loadingDots = '';
+			} else {
+				loadingDots += '.';
+			}
+		}, 500);
+
+		// Stop the dot interval once the timer runs out.
+		setTimeout(() => {
+			clearInterval(intervalId);
+		}, timer);
+	}
+
+	function generateThinkingMessage(timer: number) {
+		if (timer > 6) {
+			return 'Let me think';
+		} else if (timer > 10) {
+			return 'This is tough';
+		} else {
+			return 'Thinking';
+		}
+	}
+
+	async function generateResponse() {
+		console.log('Doing something!');
+		isThinking = true;
+
+		// Generate a random delay anywhere b/w 4.2s and 13.5s
+		let timer = Math.floor(Math.random() * 9300) + 4200;
+		buttonText = generateThinkingMessage(timer);
+		generateLoadingDots(timer);
+
+		setTimeout(() => {
+			imgSrc = getImagePath();
+			buttonText = DEFAULT_BTN_TEXT;
+			isThinking = false;
+			showPopup = true;
+		}, timer);
+	}
+
+	const images = [
+		'images/no1.jpg',
+		'images/no2.jpg',
+		'images/no3.jpg',
+		'images/no4.jpeg',
+		'images/no5.gif'
+	];
+
+	/**
+	 * Gets the path to a no! image.
+	 */
+
+	function getImagePath() {
+		console.log(images.length);
+
+		let index = Math.floor(Math.random() * images.length);
+		return images[index];
+	}
+</script>
+
+<!-- A beautiful, timeless background. -->
+<div class="absolute z-0 max-h-dvh w-full">
+	<img
+		src="background.gif"
+		alt="The calming hills of Sonoma County, California. Circa 1998."
+		class="max-h-dvh w-full object-fill"
+	/>
+</div>
+
+<!-- Center everything on the page, position it above the background -->
+<div class="relative z-1 flex h-dvh flex-col items-center justify-center gap-y-8 md:gap-y-16">
+	<div class="relative px-4">
+		<h1
+			class="text-border-2 font-pixel text-8xl font-semibold text-yellow-800 italic text-shadow-amber-100"
+		>
+			What's on your mind?
+		</h1>
+		<!-- I'm so happy with how this looks :) -->
+		<h1
+			class="text-border-2 absolute top-3 right-3 font-pixel text-8xl font-semibold text-yellow-600 italic text-shadow-amber-100"
+		>
+			What's on your mind?
+		</h1>
+	</div>
+
+	<!-- Input field -->
+	<input
+		type="text"
+		placeholder={'e.g. ' + getPlaceholder()}
+		class="h-16 w-4/5 cursor-text border-4 border-t-green-200 border-r-green-200 border-b-green-600 border-l-green-600 bg-green-400 px-4 font-pixel text-2xl text-green-800 placeholder-green-600 focus:outline-none md:max-w-2/5 md:text-4xl {hoverStylesInput} {activeStylesInput}"
+	/>
+
+	<!-- Ze button -->
+	<button
+		onclick={generateResponse}
+		disabled={isThinking}
+		class="w-1/3 border-6 border-t-yellow-200 border-r-yellow-200 border-b-yellow-600 border-l-yellow-600 bg-yellow-400 px-12 py-4 font-pixel text-4xl font-medium text-yellow-900 {hoverStyles} lg:text-6xl {activeStyles}"
+	>
+		{#if isThinking}
+			{buttonText}{loadingDots}
+		{:else}
+			{buttonText}
+		{/if}
+	</button>
+
+	<!-- Modal -->
+	{#if showPopup}
+		<div class="absolute mx-auto h-dvh w-full bg-black/30">
+			<div class="z-10 flex min-h-dvh flex-col items-center justify-center">
+				<div class="relative w-1/2 py-16">
+					<PixelatedDiv>
+						<div class="min-h-[50vh] py-4" transition:fade>
+							<button
+								onclick={() => (showPopup = false)}
+								class="absolute left-5 font-pixel text-5xl text-amber-900 hover:text-amber-700"
+								>x</button
+							>
+							<div class="mx-auto flex w-full flex-col items-center gap-y-8">
+								<h1 class="font-pixel text-4xl text-amber-800 md:text-6xl">Is it that deep?</h1>
+								<img
+									src={imgSrc}
+									class="h-auto w-1/2 border-4 border-t-green-200 border-r-green-200 border-b-green-600 border-l-green-600 object-cover"
+									alt="No! It's not that deep!"
+								/>
+								<h1 class="font-pixel text-3xl text-amber-700 md:text-4xl">
+									It's not that deep :)
+								</h1>
+								<button
+									class="border-4 border-t-green-200 border-r-green-200 border-b-green-600 border-l-green-600 bg-green-400 px-8 py-4 font-pixel text-4xl text-green-700 {hoverStylesInput} {activeStylesInput} md:text-5xl"
+									onclick={() => (showPopup = false)}
+								>
+									Time to move on
+								</button>
+							</div>
+						</div>
+					</PixelatedDiv>
+				</div>
+			</div>
+		</div>
+	{/if}
+</div>
