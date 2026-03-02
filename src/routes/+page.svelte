@@ -1,5 +1,5 @@
 <script lang="ts">
-	// import { getImagePath } from '$lib';
+	import { getImagePath } from '$lib';
 	import PixelatedDiv from '$lib/components/PixelatedDiv.svelte';
 	import { fade } from 'svelte/transition';
 	// I put the hover/active styles here to keep the HTML section a bit cleaner
@@ -30,6 +30,7 @@
 	let isThinking = $state(false);
 	let showPopup = $state(false);
 	let loadingDots: string = $state('');
+	let inputText: string = $state('');
 
 	let imgSrc: string = $state('');
 	let buttonText: string = $state(DEFAULT_BTN_TEXT);
@@ -57,17 +58,16 @@
 	}
 
 	function generateThinkingMessage(timer: number) {
-		if (timer > 6) {
+		if (timer >= 10000) {
+			return 'This is a tough one';
+		} else if (timer >= 6000) {
 			return 'Let me think';
-		} else if (timer > 10) {
-			return 'This is tough';
 		} else {
 			return 'Thinking';
 		}
 	}
 
 	async function generateResponse() {
-		console.log('Doing something!');
 		isThinking = true;
 
 		// Generate a random delay anywhere b/w 4.2s and 13.5s
@@ -80,6 +80,7 @@
 			buttonText = DEFAULT_BTN_TEXT;
 			isThinking = false;
 			showPopup = true;
+			inputText = '';
 		}, timer);
 	}
 
@@ -95,12 +96,10 @@
 	 * Gets the path to a no! image.
 	 */
 
-	function getImagePath() {
-		console.log(images.length);
-
-		let index = Math.floor(Math.random() * images.length);
-		return images[index];
-	}
+	// function getImagePath() {
+	// 	let index = Math.floor(Math.random() * images.length);
+	// 	return images[index];
+	// }
 </script>
 
 <!-- A beautiful, timeless background. -->
@@ -133,6 +132,7 @@
 		type="text"
 		placeholder={'e.g. ' + getPlaceholder()}
 		class="h-16 w-4/5 cursor-text border-4 border-t-green-200 border-r-green-200 border-b-green-600 border-l-green-600 bg-green-400 px-4 font-pixel text-2xl text-green-800 placeholder-green-600 focus:outline-none md:max-w-2/5 md:text-4xl {hoverStylesInput} {activeStylesInput}"
+		bind:value={inputText}
 	/>
 
 	<!-- Ze button -->
@@ -164,7 +164,7 @@
 								<h1 class="font-pixel text-4xl text-amber-800 md:text-6xl">Is it that deep?</h1>
 								<img
 									src={imgSrc}
-									class="h-auto w-1/2 border-4 border-t-green-200 border-r-green-200 border-b-green-600 border-l-green-600 object-cover"
+									class="h-auto max-h-1/2 w-1/2 max-w-1/2 border-4 border-t-green-200 border-r-green-200 border-b-green-600 border-l-green-600 object-cover"
 									alt="No! It's not that deep!"
 								/>
 								<h1 class="font-pixel text-3xl text-amber-700 md:text-4xl">
